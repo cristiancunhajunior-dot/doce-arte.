@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doce Arte | Brigadeiros e Trufas</title>
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff7f2;color:#3b2f2f}
+header{background:#6b3e26;color:#fff;text-align:center;padding:30px}
+.container{max-width:1200px;margin:auto;padding:20px}
+h2{text-align:center;color:#6b3e26;margin-top:40px}
+.produtos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.produto{background:#fff;padding:15px;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.1);text-align:center}
+.produto img{width:100%;height:140px;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.btn{background:#25d366;color:#fff;border:none;border-radius:20px;padding:8px 16px;cursor:pointer;margin-top:8px}
+#resumo{background:#fff;padding:20px;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+input,select{width:100%;padding:8px;border-radius:8px;border:1px solid #ccc;margin-top:6px}
+footer{background:#6b3e26;color:#fff;text-align:center;padding:20px;margin-top:40px}
+</style>
+</head>
+<body>
+<header>
+<h1>Doce Arte</h1>
+<p>Brigadeiros e Trufas Artesanais 🍫</p>
+<p style="font-size:14px">Pedidos de cento devem ser feitos com <strong>4 dias de antecedência</strong></p>
+</header>
+<section class="container">
+<h2>📦 Escolha a embalagem</h2>
+<div class="produtos">
+<div class="produto"><h3>Unidade</h3><button class="btn" onclick="novaCaixa(1)">Adicionar</button></div>
+<div class="produto"><h3>Caixa com 4</h3><p>10% desconto</p><button class="btn" onclick="novaCaixa(4)">Adicionar</button></div>
+<div class="produto"><h3>Caixa com 6</h3><p>15% desconto</p><button class="btn" onclick="novaCaixa(6)">Adicionar</button></div>
+<div class="produto"><h3>Caixa com 12</h3><p>18% desconto</p><button class="btn" onclick="novaCaixa(12)">Adicionar</button></div>
+<div class="produto"><h3>Cento Comum</h3><p>100 brigadeiros comuns</p><p><strong>R$ 120,00</strong></p><button class="btn" onclick="novaCaixa(100,'comum')">Adicionar</button></div>
+<div class="produto"><h3>Cento Premium</h3><p>100 brigadeiros premium</p><p><strong>R$ 180,00</strong></p><button class="btn" onclick="novaCaixa(100,'premium')">Adicionar</button></div>
+</div>
+</section>
+<section class="container">
+<h2>🍫 Brigadeiros Comuns</h2><div class="produtos" id="brigadeirosComuns"></div>
+<h2>✨ Brigadeiros Premium</h2><div class="produtos" id="brigadeirosPremium"></div>
+<h2>🍬 Trufas Comuns</h2><div class="produtos" id="trufasComuns"></div>
+<h2>🌟 Trufas Premium</h2><div class="produtos" id="trufasPremium"></div>
+</section>
+<section class="container">
+<h2>🧾 Finalizar Pedido</h2>
+<div id="resumo"></div>
+<label>📅 Data desejada</label><input type="date" id="data">
+<label>📍 Endereço completo</label><input type="text" id="endereco">
+<label>🚚 Tele-entrega</label><select id="entrega"><option value="0">Retirada</option><option value="5">Sapucaia / Nova Santa Rita (+R$5)</option></select>
+<label>💳 Forma de pagamento</label><select id="pagamento"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
+<br><br><button class="btn" onclick="finalizar()">Enviar pelo WhatsApp</button>
+</section>
+<footer>Doce Arte © 2026</footer>
+<script>
+const imgB='https://images.unsplash.com/photo-1605478522074-92cdb8d8b8df';
+const imgT='https://images.unsplash.com/photo-1589308078055-9185c1c0b2d3';
+const produtos={
+comuns:['Tradicional','Leite Ninho','Coco','Café','Limão','Morango','Chocolate Branco'],
+premium:['Nutella','Pistache'],
+trufasComuns:['Chocolate Belga','Chocolate Branco','Meio Amargo','Morango','Limão Siciliano'],
+trufasPremium:['Café','Pistache','Avelã','Frutas Vermelhas']
+};
+let caixas=[],caixaAtual=null;
+function render(lista,id,preco,img,tipo){document.getElementById(id).innerHTML=lista.map(n=>`<div class='produto'><img src='${img}'><h4>${n}</h4><p>R$ ${preco.toFixed(2)}</p><button class='btn' onclick="addItem('${n}',${preco},'${tipo}')">Adicionar</button></div>`).join('');}
+render(produtos.comuns,'brigadeirosComuns',2.5,imgB,'brigadeiro-comum');
+render(produtos.premium,'brigadeirosPremium',5,imgB,'brigadeiro-premium');
+render(produtos.trufasComuns,'trufasComuns',3.5,imgT,'trufa-comum');
+render(produtos.trufasPremium,'trufasPremium',6,imgT,'trufa-premium');
+function novaCaixa(t,tipo=null){caixaAtual={tamanho:t,tipo:tipo,itens:[]};caixas.push(caixaAtual);atualizar();}
+function addItem(nome,preco,tipo){if(!caixaAtual){alert('Escolha uma embalagem primeiro');return;}
+if(caixaAtual.tamanho===100){if(tipo.includes('trufa')){alert('Cento não aceita trufas');return;}
+if(caixaAtual.tipo==='comum' && tipo!=='brigadeiro-comum'){alert('Cento comum aceita apenas brigadeiros comuns');return;}
+if(caixaAtual.tipo==='premium' && tipo!=='brigadeiro-premium'){alert('Cento premium aceita apenas brigadeiros premium');return;}
+let atual=caixaAtual.itens.find(i=>i.nome===nome);if(atual){atual.qtd+=10;}else{if(caixaAtual.itens.length>=4){alert('Máximo 4 sabores no cento');return;}caixaAtual.itens.push({nome,preco,qtd:10});}}
+else{caixaAtual.itens.push({nome,preco,qtd:1});}
+atualizar();}
+function desconto(t){return t==4?0.10:t==6?0.15:t==12?0.18:0;}
+function atualizar(){let html='',total=0;caixas.forEach((c,i)=>{let soma=0;c.itens.forEach(it=>soma+=it.preco*it.qtd);let valor=c.tamanho===100?(c.tipo==='premium'?180:120):soma*(1-desconto(c.tamanho));total+=valor;html+=`<p><strong>Caixa ${i+1}</strong> (${c.tamanho} un) — R$ ${valor.toFixed(2)}</p>`;});document.getElementById('resumo').innerHTML=html+`<hr><strong>Total: R$ ${total.toFixed(2)}</strong>`;}
+function finalizar(){let msg='Olá! Pedido:%0A';let total=0;caixas.forEach((c,i)=>{msg+=`%0ACaixa ${i+1} (${c.tamanho} un):%0A`;let soma=0;c.itens.forEach(it=>{msg+=`${it.qtd}x ${it.nome}%0A`;soma+=it.preco*it.qtd;});let v=c.tamanho===100?(c.tipo==='premium'?180:120):soma*(1-desconto(c.tamanho));total+=v;});total+=Number(entrega.value);msg+=`%0A💰 Total: R$ ${total.toFixed(2)}`;msg+=`%0A📅 Data: ${data.value}`;msg+=`%0A📍 Endereço: ${endereco.value}`;msg+=`%0A💳 Pagamento: ${pagamento.value}`;window.open('https://wa.me/5551992294090?text='+msg,'_blank');}
+data.min=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
